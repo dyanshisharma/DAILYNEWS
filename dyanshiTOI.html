@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NewsToday — Headlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Reset & base ---------- */
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --muted:#6b7280; --accent:#c62828; --accent-2:#1f2937;
+      --radius:12px; --shadow: 0 6px 18px rgba(16,24,40,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#fbfcff 0%,var(--bg) 100%);
+      color:#0f172a; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; line-height:1.45;
+    }
+
+    a{color:inherit; text-decoration:none}
+
+    /* ---------- Topbar / Header ---------- */
+    header.site-header{
+      position:sticky; top:0; z-index:40; backdrop-filter: blur(6px);
+      background:rgba(255,255,255,0.72); border-bottom:1px solid rgba(15,23,42,0.04);
+      box-shadow: 0 1px 0 rgba(15,23,42,0.02);
+    }
+    .container{max-width:1100px; margin:0 auto; padding:18px 20px;}
+    .brand{
+      display:flex; gap:14px; align-items:center;
+    }
+    .logo{
+      display:inline-grid; place-items:center; width:52px; height:52px; background:var(--accent); color:white; border-radius:8px; font-weight:800; font-family:Playfair Display,serif;
+      box-shadow: 0 6px 20px rgba(198,40,40,0.12);
+    }
+    .site-title{font-size:18px; font-weight:700}
+    .site-sub{font-size:12px; color:var(--muted); margin-top:3px}
+
+    .topbar{display:flex; align-items:center; justify-content:space-between}
+    .nav{display:flex; gap:18px; margin-left:20px}
+    .nav a{font-weight:600; color:var(--accent-2); padding:8px 10px; border-radius:8px}
+    .nav a:hover{background:rgba(31,41,55,0.04)}
+
+    .search-wrap{display:flex; gap:12px; align-items:center}
+    .search{border:1px solid rgba(15,23,42,0.06); padding:8px 12px; border-radius:999px; width:220px}
+    .date{font-size:13px; color:var(--muted)}
+
+    /* ---------- Hero ---------- */
+    .hero{display:grid; grid-template-columns: 2fr 1fr; gap:18px; margin-top:18px}
+    .hero-card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column}
+    .hero-card img{width:100%; height:320px; object-fit:cover}
+    .hero-body{padding:18px}
+    .kicker{color:var(--accent); font-weight:700; font-size:13px; letter-spacing:0.6px}
+    .hero-title{font-size:22px; font-weight:800; margin:10px 0}
+    .hero-desc{color:var(--muted)}
+
+    .trending{background:linear-gradient(180deg,#fff 0%, #fbfbff 100%); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow)}
+    .trending h4{margin:0 0 8px 0}
+    .trend-list{display:flex; flex-direction:column; gap:10px}
+    .trend-item{display:flex; gap:12px; align-items:flex-start}
+    .trend-item img{width:74px; height:50px; object-fit:cover; border-radius:8px}
+    .trend-item h5{margin:0; font-size:14px}
+    .trend-item p{margin:4px 0 0 0; color:var(--muted); font-size:13px}
+
+    /* ---------- Grid of articles ---------- */
+    .grid{display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; margin-top:20px}
+    .card{background:var(--card); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); transition:transform .18s ease, box-shadow .18s ease}
+    .card:hover{transform:translateY(-6px); box-shadow:0 18px 40px rgba(16,24,40,0.12)}
+    .card img{width:100%; height:180px; object-fit:cover; display:block}
+    .card-body{padding:14px}
+    .card .meta{font-size:12px; color:var(--muted); margin-bottom:8px}
+    .card h3{margin:0 0 8px 0; font-size:16px}
+    .card p{margin:0; color:var(--muted); font-size:14px}
+
+    /* ---------- Modal / Article reader ---------- */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(2,6,23,0.55); display:none; align-items:center; justify-content:center; z-index:60}
+    .modal{width:min(920px,96%); max-height:90vh; overflow:auto; background:var(--card); border-radius:14px; box-shadow:0 28px 80px rgba(2,6,23,0.5);}
+    .modal .modal-header{display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid rgba(15,23,42,0.04)}
+    .modal .modal-body{padding:18px 20px}
+    .close-btn{background:transparent; border:0; font-size:18px; cursor:pointer}
+
+    /* ---------- Small helpers ---------- */
+    .kicker-pill{font-size:12px; padding:6px 8px; border-radius:999px; background:rgba(198,40,40,0.08); color:var(--accent); display:inline-block}
+    .byline{font-weight:600; margin-right:8px}
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:980px){
+      .grid{grid-template-columns: repeat(2, 1fr)}
+      .hero{grid-template-columns:1fr}
+      .hero-card img{height:240px}
+    }
+    @media (max-width:620px){
+      .nav{display:none}
+      .search{width:120px}
+      .container{padding:12px}
+      .grid{grid-template-columns:1fr}
+      .hero-card img{height:180px}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container topbar">
+      <div style="display:flex; align-items:center">
+        <div class="brand">
+          <div class="logo">NT</div>
+          <div>
+            <div class="site-title">NewsToday</div>
+            <div class="site-sub">Trusted headlines • curated</div>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="#">Home</a>
+          <a href="#">India</a>
+          <a href="#">World</a>
+          <a href="#">Business</a>
+          <a href="#">Sports</a>
+          <a href="#">Entertainment</a>
+        </nav>
+      </div>
+
+      <div class="search-wrap">
+        <div class="date" id="today"></div>
+        <input class="search" id="search" placeholder="Search news..." aria-label="Search news" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <article class="hero-card" id="hero">
+        <img src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fbacc-se.org%2Fus%2Fhow-to-succeed-in-the-global-market%2F&psig=AOvVaw2iSQnkS5TNbSa0O1W_sCbH&ust=1763495629833000&source=images&cd=vfe&opi=89978449&ved=0CBUQjRxqFwoTCKD--qb7-ZADFQAAAAAdAAAAABAE" alt="Hero image">
+        <div class="hero-body">
+          <div class="kicker">Top Story</div>
+          <h2 class="hero-title">Global markets respond to surprise policy announcement</h2>
+          <p class="hero-desc">Markets across Asia and Europe reacted rapidly after central banks released unexpected guidance — here’s what investors need to know.</p>
+        </div>
+      </article>
+
+      <aside class="trending" aria-label="Trending stories">
+        <h4>Trending</h4>
+        <div class="trend-list" id="trending">
+          <a class="trend-item" href="#" data-id="4">
+            <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64?q=80&w=800&auto=format&fit=crop&s=2c1a789f" alt="trend">
+            <div>
+              <h5>Election updates: key battlegrounds to watch</h5>
+              <p>Which districts could swing the outcome — analysis and maps.</p>
+            </div>
+          </a>
+          <a class="trend-item" href="#" data-id="5">
+            <img src="https://images.unsplash.com/photo-1517638851339-4aa32003c6c8?q=80&w=800&auto=format&fit=crop&s=3d1e09" alt="trend">
+            <div>
+              <h5>Innovations in renewable energy this year</h5>
+              <p>Breakthroughs that could change the power sector.</p>
+            </div>
+          </a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid" id="articles">
+      <!-- Article cards generated by JS -->
+    </section>
+  </main>
+
+  <!-- Modal for reading full article -->
+  <div class="modal-backdrop" id="modal">
+    <article class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <div class="kicker-pill" id="modal-kicker">Top Story</div>
+          <h2 id="modal-title" style="margin:8px 0 0 0;">Article headline</h2>
+          <div style="margin-top:6px; color:var(--muted); font-size:13px"><span class="byline" id="modal-author">By Staff</span> <span id="modal-date">Nov 17, 2025</span></div>
+        </div>
+        <button class="close-btn" id="close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <img id="modal-image" src="" alt="article image" style="width:100%; height:320px; object-fit:cover; border-radius:10px; margin-bottom:14px">
+        <p id="modal-content" style="font-size:16px; color:var(--muted);">Full article content goes here. Click the X to close. This static template uses placeholder content; replace with your own articles or wire it up to an API/RSS feed.</p>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    // ---------- Sample data (placeholder) ----------
+    const articles = [
+      {id:1, category:'India', title:'State government announces new public transport plan', author:'R. Kumar', date:'Nov 16, 2025', image:'https://images.unsplash.com/photo-1501696461440-0c6d6a3b7c59?q=80&w=1400&auto=format&fit=crop&s=1', excerpt:'The ambitious plan aims to expand metro connectivity and improve last-mile links across major cities.', content: `The state government today unveiled a comprehensive transport plan that includes new metro lines, improved bus corridors, and incentives for electric vehicles. Officials say the plan will be rolled out in phases over the next five years. Stakeholders welcomed parts of the plan but said funding and land acquisition remain key challenges.
+
+Key highlights include: extension of 120 km of metro network, dedicated BRT lanes in two cities, and subsidies for EV charging infrastructure. Analysts said while the vision is strong, execution will determine success.`},
+
+      {id:2, category:'World', title:'Historic climate accord reached at summit', author:'A. Singh', date:'Nov 15, 2025', image:'https://images.unsplash.com/photo-1509475826633-fed577a2c71b?q=80&w=1400&auto=format&fit=crop&s=2', excerpt:'Leaders agreed to a package of measures to limit temperature rise and boost green finance.', content:'Leaders at the climate summit agreed on a landmark framework that aims to accelerate emission cuts globally. The accord focuses on financing the transition for developing economies and advancing technology transfer. Negotiations were intense but concluded with a compromise that many diplomats called a step forward.'},
+
+      {id:3, category:'Business', title:'Major tech firm posts record quarterly profits', author:'Finance Desk', date:'Nov 14, 2025', image:'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1400&auto=format&fit=crop&s=3', excerpt:'Earnings beat analysts expectations driven by cloud and ad revenue growth.', content:'A leading technology company reported stronger-than-expected results, driven by robust sales in cloud services and advertising. The company also announced a new share buyback program and increased guidance for the next quarter. Market reaction was positive, with shares rallying in after-hours trading.'},
+
+      {id:4, category:'Politics', title:'Election analysis: what the early polls tell us', author:'Politics Desk', date:'Nov 13, 2025', image:'https://images.unsplash.com/photo-1540496905033-7a65c7e5c0e5?q=80&w=1400&auto=format&fit=crop&s=4', excerpt:'Experts break down the early indicators from battleground states and constituencies.', content:'Early polls indicate shifting voter priorities. Analysts say local issues and turnout efforts will be decisive. The coming weeks will be critical as parties intensify campaigning. Ground reports show enthusiasm in some regions while apathy in others.'},
+
+      {id:5, category:'Science', title:'New advances in battery tech promise longer life', author:'S. Rao', date:'Nov 12, 2025', image:'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1400&auto=format&fit=crop&s=5', excerpt:'Researchers unveiled prototypes that could double battery lifespan for EVs.', content:'A team of researchers published results showing significant improvements in battery chemistry that could extend lifespan and reduce charging time. The research is at prototype stage but investors are watching closely. If commercialised, the tech could accelerate EV adoption.'},
+
+      {id:6, category:'Sports', title:'Local team clinches national title in thriller', author:'Sports Desk', date:'Nov 11, 2025', image:'https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1400&auto=format&fit=crop&s=6', excerpt:'A dramatic final ended in the last over, securing a memorable victory.', content:'In a nail-biting final, the home side emerged victorious after a tense finish. Fans celebrated across the city as players praised teamwork and resilience. Coaches highlighted the importance of fitness and strategy in the win.'}
+    ];
+
+    // ---------- Utilities ----------
+    function formatToday(){
+      const d=new Date();
+      const opts={weekday:'short', year:'numeric', month:'short', day:'numeric'};
+      return d.toLocaleDateString(undefined,opts);
+    }
+    document.getElementById('today').textContent = formatToday();
+
+    // ---------- Render articles grid ----------
+    const grid = document.getElementById('articles');
+    function createCard(a){
+      const el = document.createElement('article'); el.className='card';
+      el.innerHTML = `
+        <img src="${a.image}" alt="${a.title}">
+        <div class="card-body">
+          <div class="meta">${a.category} • ${a.date}</div>
+          <h3><a href="#" data-id="${a.id}" class="read-link">${a.title}</a></h3>
+          <p>${a.excerpt}</p>
+        </div>
+      `;
+      return el;
+    }
+    articles.forEach(a=> grid.appendChild(createCard(a)));
+
+    // ---------- Modal logic ----------
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const modalContent = document.getElementById('modal-content');
+    const modalImage = document.getElementById('modal-image');
+    const modalKicker = document.getElementById('modal-kicker');
+    const modalAuthor = document.getElementById('modal-author');
+    const modalDate = document.getElementById('modal-date');
+
+    function openArticle(id){
+      const a = articles.find(x=>x.id==id);
+      if(!a) return;
+      modalTitle.textContent = a.title;
+      modalKicker.textContent = a.category;
+      modalAuthor.textContent = `By ${a.author}`;
+      modalDate.textContent = a.date;
+      modalImage.src = a.image;
+      modalContent.textContent = a.content;
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      // set focus for accessibility
+      document.getElementById('close').focus();
+    }
+    function closeModal(){ modal.style.display='none'; document.body.style.overflow='auto'; }
+
+    document.addEventListener('click', e=>{
+      const link = e.target.closest('.read-link');
+      if(link){ e.preventDefault(); openArticle(link.dataset.id); }
+      if(e.target.id==='close' || e.target.id==='modal'){
+        closeModal();
+      }
+    });
+    document.addEventListener('keydown', e=>{
+      if(e.key==='Escape' && modal.style.display==='flex') closeModal();
+    });
+
+    // ---------- Simple search filter ----------
+    document.getElementById('search').addEventListener('input', e=>{
+      const q = e.target.value.toLowerCase().trim();
+      grid.innerHTML='';
+      const filtered = articles.filter(a=> a.title.toLowerCase().includes(q) || a.excerpt.toLowerCase().includes(q) || a.content.toLowerCase().includes(q));
+      (filtered.length?filtered:articles).forEach(a=> grid.appendChild(createCard(a)));
+    });
+
+    // ---------- Accessibility: trap focus in modal (basic) ----------
+    document.getElementById('close').addEventListener('keydown', function(e){
+      if(e.key==='Tab' && !e.shiftKey){ e.preventDefault(); this.focus(); }
+    });
+
+    // ---------- How to wire to a real feed ----------
+    /*
+      - Replace `articles` array by fetching an RSS -> JSON or an API that returns articles.
+      - For RSS, you can use an intermediate service (rss2json) or server-side fetch to avoid CORS.
+      - When using live data, be careful to respect copyright and show proper attributions / links back to source.
+    */
+  </script>
+</body>
+</html>

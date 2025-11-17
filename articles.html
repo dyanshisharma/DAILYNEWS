@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Times of Bharat — Articles</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body class="dark">
+  <header class="site-header">
+    <div class="brand">
+      <h1><a href="index.html">Times of Bharat</a></h1>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="articles.html?genre=india" class="nav-link">India</a>
+      <a href="articles.html?genre=world" class="nav-link">World</a>
+      <a href="articles.html?genre=sports" class="nav-link">Sports</a>
+      <a href="articles.html?genre=tech" class="nav-link">Tech</a>
+      <a href="articles.html?genre=entertainment" class="nav-link">Entertainment</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="category-header">
+      <h2 id="categoryTitle">Category</h2>
+      <p id="categoryDesc" class="muted">Curated stories</p>
+    </section>
+
+    <section class="masonry-section">
+      <div id="genreMasonry" class="masonry">
+        <!-- genre cards injected by script.js -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-left">
+      <p>© 2025 Times of Bharat</p>
+    </div>
+  </footer>
+</body>
+</html>
